@@ -106,6 +106,30 @@ public class GrtShotGroupWriterTests
     }
 
     /// <summary>
+    /// Tabs are written as GRT's lowercase &lt;shotgroup&gt; (GRT reads appendix/shotgroup, so
+    /// &lt;ShotGroup&gt; tabs never showed there), and tabs written by older versions still read back.
+    /// </summary>
+    [Fact]
+    public void WritesGrtsLowercaseTag_AndReadsTheOldSpelling()
+    {
+        var doc = NewDoc();
+        GrtShotGroupWriter.Add(doc, Item(), new List<string>());
+        string path = Path.Combine(Path.GetTempPath(), Path.GetRandomFileName() + ".grtload");
+        try
+        {
+            doc.Save(path);
+            var xml = new System.Xml.XmlDocument();
+            xml.Load(path);
+            Assert.Single(xml.GetElementsByTagName("shotgroup").Cast<System.Xml.XmlNode>());
+            Assert.Empty(xml.GetElementsByTagName("ShotGroup").Cast<System.Xml.XmlNode>());
+
+            File.WriteAllText(path, File.ReadAllText(path).Replace("<shotgroup ", "<ShotGroup ").Replace("</shotgroup>", "</ShotGroup>"));
+            Assert.Single(GrtLoadDoc.Load(path).ShotGroups());
+        }
+        finally { File.Delete(path); }
+    }
+
+    /// <summary>
     /// An imported tab shows the picture undarkened: "Darken image" starts at 0 % (#99,
     /// reported by Charlie).
     /// </summary>
@@ -120,7 +144,7 @@ public class GrtShotGroupWriterTests
             doc.Save(path);
             var xml = new System.Xml.XmlDocument();
             xml.Load(path);
-            var sg = (System.Xml.XmlElement)xml.SelectSingleNode("//ShotGroup")!;
+            var sg = (System.Xml.XmlElement)xml.SelectSingleNode("//shotgroup")!;
             Assert.Equal("0", sg.GetAttribute("darkenImageAlpha"));
         }
         finally { File.Delete(path); }
@@ -187,7 +211,7 @@ public class GrtShotGroupWriterTests
                 // non-finite double in the invariant culture.
                 Assert.DoesNotContain("NaN", value, StringComparison.Ordinal);
                 Assert.DoesNotContain("Infinity", value, StringComparison.Ordinal);
-                if (owner is "point" or "ShotGroup" or "shot" && double.TryParse(value,
+                if (owner is "point" or "shotgroup" or "shot" && double.TryParse(value,
                         System.Globalization.NumberStyles.Float,
                         System.Globalization.CultureInfo.InvariantCulture, out double n))
                     Assert.True(double.IsFinite(n), $"<{owner} {name}=\"{value}\">");
