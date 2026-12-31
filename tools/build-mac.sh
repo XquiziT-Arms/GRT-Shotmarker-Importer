@@ -23,6 +23,10 @@ csproj="$root/ShotMarkerPlugin/ShotMarkerPlugin.csproj"
 config="${CONFIGURATION:-Release}"
 self_contained=true
 [[ "${FRAMEWORK_DEPENDENT:-}" == "1" ]] && self_contained=false
+# A self-contained build bundles the newest .NET 8 patch (8.0.34, its last), not the one the SDK knows: 8.0.33 had a CVE.
+# A framework-dependent (Windows) build runs on the user's own .NET 8 and is not pinned (a pin would refuse older ones).
+runtime_pin=()
+[[ "$self_contained" == true ]] && runtime_pin=(-p:RuntimeFrameworkVersion="${NET_RUNTIME:-8.0.34}")
 
 # The version lives in Directory.Build.props and nowhere else; the shipped manifest is stamped
 # with it, so an unstamped copy can never announce an old version.
@@ -41,7 +45,7 @@ build() {
   rm -rf "$publish"
   echo "==> publish $rid (self-contained: $self_contained)"
   dotnet publish "$csproj" -c "$config" -r "$rid" --self-contained "$self_contained" \
-    -p:PublishSingleFile=false -p:DebugType=none -p:SatelliteResourceLanguages=en \
+    -p:PublishSingleFile=false -p:DebugType=none -p:SatelliteResourceLanguages=en ${runtime_pin[@]+"${runtime_pin[@]}"} \
     -o "$publish" --nologo
 
   local dist="$root/dist/$rid/ShotMarker"
