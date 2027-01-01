@@ -66,7 +66,7 @@ internal sealed class TempLoad : IDisposable
     /// <param name="chargeGrams">GRT stores the charge in grams (input "mc").</param>
     public TempLoad(double? chargeGrams = 2.6)
     {
-        Path = System.IO.Path.Combine(Dir, "Krieger-2 284 Shehane.grtload");
+        Path = System.IO.Path.Combine(Dir, "My 284 Shehane.grtload");
         string mc = chargeGrams is { } g
             ? $"<input name=\"mc\" value=\"{g.ToString(System.Globalization.CultureInfo.InvariantCulture)}\" />" : "";
         File.WriteAllText(Path,

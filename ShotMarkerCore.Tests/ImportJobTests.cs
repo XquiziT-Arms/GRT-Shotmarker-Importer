@@ -9,7 +9,7 @@ public class ImportJobTests
 {
     private static string TempLoad(string dir)
     {
-        string path = Path.Combine(dir, "Krieger-2 284 Shehane.grtload");
+        string path = Path.Combine(dir, "My 284 Shehane.grtload");
         GrtLoadDoc.CreateMinimal("284 Shehane", path).Save(path);
         return path;
     }
