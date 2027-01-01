@@ -4,7 +4,7 @@ using Xunit;
 namespace ShotMarker.Core.Tests;
 
 /// <summary>Locates the committed sample files. The test binary runs from
-/// bin/Debug/net8.0, so the repo root is found by walking up to the solution.</summary>
+/// bin/Debug/net10.0, so the repo root is found by walking up to the solution.</summary>
 public static class Fixtures
 {
     public static string Root { get; } = FindRoot();

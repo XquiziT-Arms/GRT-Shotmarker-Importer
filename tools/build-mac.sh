@@ -8,12 +8,12 @@
 #   tools/build-mac.sh linux-x64         Linux (GRTMultiPlatform), cross-published from the Mac
 #   tools/build-mac.sh all               osx-arm64, osx-x64, win-x64 and linux-x64
 #   FRAMEWORK_DEPENDENT=1 tools/build-mac.sh win-x64
-#                                        leaves the runtime out (needs the .NET 8 Runtime)
+#                                        leaves the runtime out (needs the .NET 10 Runtime)
 #
 # Self-contained by default here, unlike build-plugin.ps1: a Mac has no ".NET Desktop Runtime"
 # a shooter would already have installed, so the bundled runtime is the only form that starts.
 # Never trimmed: GRT's plugin host and Avalonia's XAML loader both use reflection a trimmer
-# cannot follow. Needs the .NET 8 SDK. Nothing here launches the plugin.
+# cannot follow. Needs the .NET 10 SDK. Nothing here launches the plugin.
 set -euo pipefail
 
 # pwd -P: on this Mac /Users is also reachable under /Volumes, and a publish whose project paths
@@ -23,10 +23,10 @@ csproj="$root/ShotMarkerPlugin/ShotMarkerPlugin.csproj"
 config="${CONFIGURATION:-Release}"
 self_contained=true
 [[ "${FRAMEWORK_DEPENDENT:-}" == "1" ]] && self_contained=false
-# A self-contained build bundles the newest .NET 8 patch (8.0.34, its last), not the one the SDK knows: 8.0.33 had a CVE.
-# A framework-dependent (Windows) build runs on the user's own .NET 8 and is not pinned (a pin would refuse older ones).
+# A self-contained build bundles the newest .NET 10 patch on NuGet, not the one the SDK knows (it lags behind).
+# A framework-dependent (Windows) build runs on the user's own .NET 10 and is not pinned (a pin would refuse older ones).
 runtime_pin=()
-[[ "$self_contained" == true ]] && runtime_pin=(-p:RuntimeFrameworkVersion="${NET_RUNTIME:-8.0.34}")
+[[ "$self_contained" == true ]] && runtime_pin=(-p:RuntimeFrameworkVersion="${NET_RUNTIME:-10.0.16}")
 
 # The version lives in Directory.Build.props and nowhere else; the shipped manifest is stamped
 # with it, so an unstamped copy can never announce an old version.

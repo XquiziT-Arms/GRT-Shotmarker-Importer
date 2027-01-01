@@ -22,9 +22,9 @@ same way:
 
 - `GRT-ShotMarker-<version>-win-x64.zip` is self-contained — it brings its own copy of .NET and
   needs nothing installed. Nearly all of its size is that copy.
-- `GRT-ShotMarker-<version>-win-x64-needs-dotnet8.zip` leaves the runtime out, so it is about
+- `GRT-ShotMarker-<version>-win-x64-needs-dotnet10.zip` leaves the runtime out, so it is about
   a quarter the size and needs the
-  [.NET 8 Runtime](https://dotnet.microsoft.com/download/dotnet/8.0) on the GRT machine —
+  [.NET 10 Runtime](https://dotnet.microsoft.com/download/dotnet/10.0) on the GRT machine —
   without it GRT lists the plugin but cannot start it.
 
 A build you make yourself is the second kind unless you pass `-SelfContained`.
@@ -55,7 +55,7 @@ powershell -File tools/build-plugin.ps1  # assembles dist/ShotMarker for Windows
 tools/build-mac.sh all                   # dist/<rid>/ShotMarker for osx-arm64, osx-x64, win-x64
 ```
 
-Every project is plain `net8.0` since 0.2.0 — the window is [Avalonia](https://avaloniaui.net/),
+Every project is plain `net10.0` since 0.3.0 (`net8.0` from 0.2.0) — the window is [Avalonia](https://avaloniaui.net/),
 not WinForms — so the whole solution builds and tests on macOS, Linux and Windows alike. The
 window's tests (`ShotMarkerPlugin.Tests`) run it headless; nothing opens on screen.
 

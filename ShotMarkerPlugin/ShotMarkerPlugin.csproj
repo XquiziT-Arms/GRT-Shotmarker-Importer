@@ -2,9 +2,10 @@
 
   <PropertyGroup>
     <OutputType>WinExe</OutputType>
-    <!-- Plain net8.0 since 0.2.0: the window is Avalonia, so one build of the UI runs on Windows
-         and macOS, and the project compiles on any SDK — no Windows Desktop targeting pack. -->
-    <TargetFramework>net8.0</TargetFramework>
+    <!-- Plain .NET (net10.0 since 0.3.0, net8.0 from 0.2.0): the window is Avalonia, so one build of
+         the UI runs on Windows and macOS, and the project compiles on any SDK — no Windows Desktop
+         targeting pack. -->
+    <TargetFramework>net10.0</TargetFramework>
     <Nullable>enable</Nullable>
     <ImplicitUsings>enable</ImplicitUsings>
     <LangVersion>latest</LangVersion>

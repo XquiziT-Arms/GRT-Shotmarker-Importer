@@ -4,7 +4,7 @@
 
   Publishes the plugin and assembles the drop-in GRT plugin folder:
 
-    ./dist/ShotMarker/   framework-dependent by default — needs the .NET 8 Runtime on
+    ./dist/ShotMarker/   framework-dependent by default — needs the .NET 10 Runtime on
                          the GRT machine. With -SelfContained it carries its own copy of .NET
                          and needs nothing installed, at about fifteen times the size.
 
@@ -51,7 +51,7 @@ if (-not $dotnet) {
                 "$env:LOCALAPPDATA\Microsoft\dotnet\dotnet.exe") |
               Where-Object { $_ -and (Test-Path $_) -and (HasSdk $_) } | Select-Object -First 1
 }
-if (-not $dotnet) { throw "no dotnet install with an SDK found on PATH or in the usual install locations. Install the .NET 8 SDK: https://dotnet.microsoft.com/download/dotnet/8.0" }
+if (-not $dotnet) { throw "no dotnet install with an SDK found on PATH or in the usual install locations. Install the .NET 10 SDK: https://dotnet.microsoft.com/download/dotnet/10.0" }
 $csproj = Join-Path $root "ShotMarkerPlugin\ShotMarkerPlugin.csproj"
 
 # The version lives in Directory.Build.props and nowhere else: the assembly gets it from the
@@ -94,11 +94,11 @@ if (Test-Path $publishDir) { Remove-Item -Recurse -Force $publishDir }
 # SatelliteResourceLanguages=en drops the per-language resource folders nothing here uses.
 # Never trimmed, self-contained or not: Avalonia's XAML loader uses reflection, and the
 # reflection GRT's plugin host uses is exactly what a trimmer cannot see.
-# A self-contained build bundles the newest .NET 8 patch (8.0.34, its last), as build-mac.sh does, not whatever
-# the SDK on the build machine knows. A framework-dependent build runs on the user's own .NET 8 and is not pinned.
+# A self-contained build bundles the newest .NET 10 patch on NuGet, as build-mac.sh does, not whatever
+# the SDK on the build machine knows. A framework-dependent build runs on the user's own .NET 10 and is not pinned.
 $runtimePin = @()
 if ($SelfContained) {
-    $netRuntime = if ($env:NET_RUNTIME) { $env:NET_RUNTIME } else { "8.0.34" }
+    $netRuntime = if ($env:NET_RUNTIME) { $env:NET_RUNTIME } else { "10.0.16" }
     $runtimePin = @("-p:RuntimeFrameworkVersion=$netRuntime")
 }
 & $dotnet publish $csproj -c $Configuration -r win-x64 --self-contained $($SelfContained.IsPresent) `

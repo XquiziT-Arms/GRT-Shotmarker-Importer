@@ -4,6 +4,12 @@
 
 ## What's new
 
+### 0.3.0
+
+Built on .NET 10 (was .NET 8, whose support ended in November 2026). Downloads that carry their own
+copy of .NET now carry 10.0.16. The smaller Windows download now needs the .NET 10 Runtime in place
+of the .NET 8 Runtime. On a Mac it needs macOS 12 or later.
+
 ### 0.2.3
 
 The Linux connection library (Tmds.DBus.Protocol) is updated to 0.21.3, which fixes a security
@@ -74,7 +80,7 @@ all of its size. If you are not sure what you have on the GRT machine, this is t
 
 **{{SLIM_ZIP}}** ({{SLIM_MB}} MB) is the same plugin with the bundled copy of .NET left out: about
 40 files instead of 220. It installs exactly the same way, and it needs the
-[.NET 8 Runtime](https://dotnet.microsoft.com/download/dotnet/8.0) already installed —
+[.NET 10 Runtime](https://dotnet.microsoft.com/download/dotnet/10.0) already installed —
 without it, GRT lists the plugin but cannot start it.
 
 ## What it does
