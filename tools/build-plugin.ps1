@@ -94,8 +94,15 @@ if (Test-Path $publishDir) { Remove-Item -Recurse -Force $publishDir }
 # SatelliteResourceLanguages=en drops the per-language resource folders nothing here uses.
 # Never trimmed, self-contained or not: Avalonia's XAML loader uses reflection, and the
 # reflection GRT's plugin host uses is exactly what a trimmer cannot see.
+# A self-contained build bundles the newest .NET 8 patch (8.0.34, its last), as build-mac.sh does, not whatever
+# the SDK on the build machine knows. A framework-dependent build runs on the user's own .NET 8 and is not pinned.
+$runtimePin = @()
+if ($SelfContained) {
+    $netRuntime = if ($env:NET_RUNTIME) { $env:NET_RUNTIME } else { "8.0.34" }
+    $runtimePin = @("-p:RuntimeFrameworkVersion=$netRuntime")
+}
 & $dotnet publish $csproj -c $Configuration -r win-x64 --self-contained $($SelfContained.IsPresent) `
-    -p:PublishSingleFile=false -p:DebugType=none -p:SatelliteResourceLanguages=en `
+    -p:PublishSingleFile=false -p:DebugType=none -p:SatelliteResourceLanguages=en @runtimePin `
     -o $publishDir | Out-Host
 # `& dotnet.exe` is a native command: $ErrorActionPreference = "Stop" does not see its exit code,
 # only PowerShell's own terminating errors - a failed publish would otherwise fall through to the

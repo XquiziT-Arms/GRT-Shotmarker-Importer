@@ -4,6 +4,16 @@
 
 ## What's new
 
+### 0.2.3
+
+The Linux connection library (Tmds.DBus.Protocol) is updated to 0.21.3, which fixes a security
+problem (CVE-2026-39959). Downloads that carry their own copy of .NET now carry 8.0.34.
+
+### 0.2.2
+
+Fixes imported shot group tabs not showing in Gordon's Reloading Tool. The tabs are now written the
+way it reads them. Loads already imported with 0.2.1 or earlier can be imported again.
+
 ### 0.2.1
 
 The import window is dark when GRT (or GRTMultiPlatform) shows a dark colour preset, and changes with
