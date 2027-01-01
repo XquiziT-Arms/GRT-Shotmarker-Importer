@@ -225,6 +225,28 @@ public class SmTarReaderTests
         throw new InvalidOperationException("no string-*.z entry found in fixture");
     }
 
+    [Fact]
+    public void AnOversizedEntryIsSkippedAndLogged()
+    {
+        const int tooBig = 64 * 1024 * 1024 + 1;
+        var tar = new MemoryStream();
+        using (var writer = new TarWriter(tar, leaveOpen: true))
+        {
+            var inflatesTooBig = new MemoryStream();
+            using (var z = new ZLibStream(inflatesTooBig, CompressionLevel.Fastest, leaveOpen: true))
+                z.Write(new byte[tooBig]);
+            inflatesTooBig.Position = 0;
+            writer.WriteEntry(new PaxTarEntry(TarEntryType.RegularFile, "string-1.z") { DataStream = inflatesTooBig });
+            writer.WriteEntry(new PaxTarEntry(TarEntryType.RegularFile, "string-2.z") { DataStream = new MemoryStream(new byte[tooBig]) });
+        }
+        tar.Position = 0;
+        var log = new List<string>();
+
+        Assert.Empty(SmTarReader.Read(tar, log));
+
+        Assert.Equal(new[] { "string-2.z: too large — skipped", "string-1.z: too large — skipped" }, log);
+    }
+
     /// <summary>Builds a one-entry, one-string synthetic <c>.tar</c> in memory: zlib-compress
     /// <paramref name="body"/> and write it as <paramref name="entryName"/>. Factored out of
     /// <see cref="DecodesShotsInvalidEntriesAsRejectedShotsRatherThanTreatingThemAsIndices"/>'s

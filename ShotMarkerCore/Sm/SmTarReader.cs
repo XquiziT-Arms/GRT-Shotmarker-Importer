@@ -22,6 +22,9 @@ public static class SmTarReader
     // device's internal feet-per-second velocity encoding into m/s.
     private const double FeetPerMetre = 3.28084;
 
+    // Far above any real string or index. A corrupt or hostile export must not fill memory.
+    private const int MaxEntryBytes = 64 * 1024 * 1024;
+
     public static IReadOnlyList<SmString> Read(Stream tar, IList<string> log)
     {
         var entries = new Dictionary<string, byte[]>(StringComparer.Ordinal);
@@ -31,6 +34,11 @@ public static class SmTarReader
             while (reader.GetNextEntry() is { } entry)
             {
                 if (entry.DataStream is null) continue;
+                if (entry.Length > MaxEntryBytes)
+                {
+                    log.Add($"{Path.GetFileName(entry.Name)}: too large — skipped");
+                    continue;
+                }
                 using var ms = new MemoryStream();
                 entry.DataStream.CopyTo(ms);
                 entries[Path.GetFileName(entry.Name)] = ms.ToArray();
@@ -59,7 +67,11 @@ public static class SmTarReader
                 using var src = new MemoryStream(data);
                 using var zs = new ZLibStream(src, CompressionMode.Decompress);
                 using var json = new MemoryStream();
-                zs.CopyTo(json);
+                if (!CopyWithLimit(zs, json))
+                {
+                    log.Add($"{name}: too large — skipped");
+                    continue;
+                }
                 json.Position = 0;
 
                 string? scoreText = index != null && index.TryGetValue(id, out JsonElement idxEntry)
@@ -75,6 +87,18 @@ public static class SmTarReader
             }
         }
         return result;
+    }
+
+    private static bool CopyWithLimit(Stream from, MemoryStream to)
+    {
+        var buffer = new byte[81920];
+        int read;
+        while ((read = from.Read(buffer, 0, buffer.Length)) > 0)
+        {
+            if (to.Length + read > MaxEntryBytes) return false;
+            to.Write(buffer, 0, read);
+        }
+        return true;
     }
 
     /// <summary>archive.txt is an id-keyed JSON object (name/ts/count/group_text/face_id/...).
